@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/repo-logo.svg" alt="ai-suit-tracker-v01 logo" width="100%">
+</p>
+
 # AI Lawsuit Tracker (GitHub Actions)
 
 Google Custom Search JSON API를 사용하여 `keywords.txt`에 정의된 키워드(예: `AI 소송`, `AI lawsuit`)로
