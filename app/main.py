@@ -85,9 +85,10 @@ def extract_case_number(text):
         m = re.search(pat, text, re.IGNORECASE)
         if m:
             raw = m.group(0)
-            parts = raw.split(":")
-            cand = parts[-1].strip() if len(parts) > 1 else raw
-            cand = cand.replace("Case No.", "").replace("Docket No.", "").replace("No.", "").strip(" :.-")
+            # 라벨(Case No./Docket No./No.)만 제거한다. ':' 로 split 하면
+            # "2:25-cv-12345" 같은 미국 연방 사건번호의 앞부분이 잘려 나간다.
+            cand = re.sub(r"^(?:(?:Case|Docket)\s*)?No\.?\s*[:\-]?\s*", "", raw, flags=re.IGNORECASE)
+            cand = cand.strip(" :.-")
             return cand[:64]
     return ""
 
