@@ -34,7 +34,8 @@ Google Custom Search JSON API를 사용하여 `keywords.txt`에 정의된 키워
 - **Issue 생성**: 기사마다 `[AI 소송] <기사 제목>` Issue를 `ai-lawsuit`, `automation` 라벨로 생성
 - **중복 방지**:
   - `seen.json`에 이미 처리한 기사 URL 기록
-  - 이후 같은 URL은 다시 Issue로 만들지 않음 (워크플로가 변경된 `seen.json`을 커밋·푸시)
+  - Issue 생성에 성공할 때마다 `seen.json`을 원자적으로 저장하여 로컬 재시도 시 중복을 줄임
+  - 비활성 워크플로의 성공 시 커밋·푸시 단계와 별개이며, Issue 생성 후 저장 실패 또는 워크플로 실패 시 중복 가능성이 남아 있습니다.
 
 ## 폴더 구조
 
@@ -114,10 +115,10 @@ python app/main.py
 ## 테스트
 
 ```bash
-python -m pytest -q tests
+python -m unittest discover -s tests -v
 ```
 
-`tests/test_extract_case_number.py`는 네트워크 없이 소송번호 추출 로직만 확인합니다.
+테스트는 네트워크 없이 소송번호 추출 및 중복 방지 기록의 원자적 저장·부분 실패 후 재시도 로직을 확인합니다.
 
 ## Issue 본문 예시 형식
 

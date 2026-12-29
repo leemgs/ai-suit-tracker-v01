@@ -6,6 +6,7 @@ import json
 import time
 import re
 import html
+import tempfile
 import tldextract
 import requests
 from datetime import datetime, timezone
@@ -33,8 +34,18 @@ def load_seen():
         return json.load(f)
 
 def save_seen(data):
-    with open(SEEN_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    directory = os.path.dirname(os.path.abspath(SEEN_FILE))
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=directory,
+                                         prefix=".seen-", delete=False) as f:
+            temp_path = f.name
+            json.dump(data, f, ensure_ascii=False, indent=2)
+            f.flush()
+        os.replace(temp_path, SEEN_FILE)
+    finally:
+        if temp_path is not None and os.path.exists(temp_path):
+            os.unlink(temp_path)
 
 def google_search(query, num=10, date_restrict_days=3):
     params = {
@@ -275,8 +286,10 @@ def main():
                 "plaintiff": plaintiff,
                 "defendant": defendant
             }
+            # Persist successful issues immediately so a later failure does not
+            # cause them to be posted again during a local retry.
+            save_seen(seen)
             time.sleep(1)
-    save_seen(seen)
 
 if __name__ == "__main__":
     main()
